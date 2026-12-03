@@ -1,0 +1,36 @@
+{
+  "title": "Shopify & WooCommerce Enricher Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "storeUrls": {
+      "title": "Store domains or URLs",
+      "type": "array",
+      "description": "Public Shopify or WooCommerce storefronts. Up to 1,000 entries per run.",
+      "editor": "stringList",
+      "prefill": ["gymshark.com", "allbirds.com", "offermanwoodshop.com"],
+      "maxItems": 1000
+    },
+    "maxConcurrency": {
+      "title": "Concurrent stores",
+      "type": "integer",
+      "description": "Maximum number of stores being analyzed concurrently.",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 15
+    },
+    "extractContacts": {
+      "title": "Extract public contacts",
+      "type": "boolean",
+      "description": "Look for published contact information on the storefront and its contact and policy pages.",
+      "default": true
+    },
+    "deepGtmXray": {
+      "title": "Inspect public GTM scripts",
+      "type": "boolean",
+      "description": "Read up to two public Google Tag Manager scripts linked by the storefront.",
+      "default": true
+    }
+  },
+  "required": ["storeUrls"]
+}

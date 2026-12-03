@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+.venv/
+storage/
+gate0_report.json
