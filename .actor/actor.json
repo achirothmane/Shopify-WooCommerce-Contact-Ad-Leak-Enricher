@@ -1,11 +1,14 @@
 {
   "actorSpecification": 1,
   "name": "shopify-woo-adleak-enricher",
-  "title": "Shopify & WooCommerce Contact & Ad-Leak Enricher",
-  "description": "Finds publicly listed storefront contacts, samples catalogs, and reports observed app and ad-tag signals for agency prospecting.",
+  "title": "Shopify Email Scraper & WooCommerce Store Leads",
+  "description": "Find published store emails, source URLs, sampled catalog prices, Klaviyo signals and GTM ad tags. Export leads and Ad-Leak review flags to Clay, n8n or MCP.",
   "version": "0.1",
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "dockerfile": "../Dockerfile",
-  "dockerContextDir": ".."
+  "dockerContextDir": "..",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }

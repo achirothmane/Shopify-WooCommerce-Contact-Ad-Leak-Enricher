@@ -1,0 +1,118 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string"
+      },
+      "platform": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "primary_email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "avg_price": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pitch_score": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "ad_leak_flags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "outreach_hook": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "http_status": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "billed": {
+        "type": "boolean"
+      },
+      "latency_s": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "domain",
+      "platform",
+      "primary_email",
+      "avg_price",
+      "currency",
+      "pitch_score",
+      "ad_leak_flags",
+      "outreach_hook",
+      "status",
+      "http_status",
+      "billed",
+      "latency_s"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Storefront leads",
+      "transformation": {
+        "fields": [
+          "domain",
+          "platform",
+          "primary_email",
+          "avg_price",
+          "currency",
+          "pitch_score",
+          "ad_leak_flags",
+          "outreach_hook"
+        ]
+      },
+      "display": {
+        "component": "table"
+      }
+    },
+    "billing": {
+      "title": "Collection and billing",
+      "transformation": {
+        "fields": [
+          "domain",
+          "status",
+          "http_status",
+          "platform",
+          "billed",
+          "latency_s"
+        ]
+      },
+      "display": {
+        "component": "table"
+      }
+    }
+  }
+}
