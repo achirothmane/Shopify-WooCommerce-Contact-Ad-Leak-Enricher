@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Storefront enrichment",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Storefront results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

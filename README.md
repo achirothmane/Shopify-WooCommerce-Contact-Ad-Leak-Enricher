@@ -21,3 +21,5 @@ python -m scripts.gate0_benchmark
 ## Apify setup after Gate-0
 
 Use the Actor definition in `.actor/actor.json` and the root Dockerfile. Connect the repository source to a private Actor and verify a run at 256 MiB before publishing. The proposed event `store-enriched` is USD 0.005 per result. Configure the event and price in Apify Console before enabling pay-per-event. The JSON in `.actor/pay_per_event.json` records the intended pricing. In a pay-per-event run, an accessible Shopify or WooCommerce result with a published email, catalog sample, or observed tracking signal qualifies for that event. Failed HTTP requests and unrecognized stores are free of this event.
+
+For a manually triggered workflow and a sample Clay table, see the [n8n and Clay templates](./integrations/README.md).
