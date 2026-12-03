@@ -1,0 +1,7 @@
+{
+  "store-enriched": {
+    "eventTitle": "Store successfully enriched",
+    "eventDescription": "One detected Shopify or WooCommerce storefront with a public email, catalog sample, or observed tracking signal.",
+    "eventPriceUsd": 0.005
+  }
+}

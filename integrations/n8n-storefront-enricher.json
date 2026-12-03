@@ -1,0 +1,58 @@
+{
+  "name": "Enrich storefronts with Apify",
+  "nodes": [
+    {
+      "id": "3cd085f8-a797-4a82-8646-f246f6c9bbd3",
+      "name": "When executed manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "0fe7a982-fba3-4d95-a712-fe84d2bb3696",
+      "name": "Configure batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "const actorId = 'YOUR_APIFY_USERNAME~shopify-woo-adleak-enricher';\nconst storeUrls = ['gymshark.com', 'offermanwoodshop.com'];\nconst maxTotalChargeUsd = 0.10;\n\nif (actorId.startsWith('YOUR_')) throw new Error('Set the Apify Actor ID in Configure batch.');\nif (!storeUrls.length || storeUrls.length > 20) throw new Error('Use 1 to 20 storefronts per synchronous run.');\n\nreturn [{ json: { actorId, maxTotalChargeUsd, input: { storeUrls, maxConcurrency: 6, extractContacts: true, deepGtmXray: true } } }];"
+      }
+    },
+    {
+      "id": "4fe543ab-668a-4b0b-ae96-44d5fd85308b",
+      "name": "Run Actor and return stores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/actors/' + encodeURIComponent($json.actorId) + '/run-sync-get-dataset-items' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "timeout", "value": "60" },
+            { "name": "memory", "value": "256" },
+            { "name": "maxTotalChargeUsd", "value": "={{ $json.maxTotalChargeUsd.toString() }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.input) }}",
+        "options": { "timeout": 90000 }
+      }
+    }
+  ],
+  "connections": {
+    "When executed manually": {
+      "main": [[{ "node": "Configure batch", "type": "main", "index": 0 }]]
+    },
+    "Configure batch": {
+      "main": [[{ "node": "Run Actor and return stores", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

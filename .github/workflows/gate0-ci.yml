@@ -1,0 +1,47 @@
+name: Gate-0 Unit Tests & 20-Store Live Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_domains:
+        description: "Optional 20 labeled domains (one list). Format domain=shopify,domain=woocommerce"
+        type: string
+        required: false
+        default: ""
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BENCHMARK_DOMAINS: ${{ inputs.custom_domains }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Run the live 20-store Gate-0 benchmark
+        run: python -m scripts.gate0_benchmark
+      - name: Upload the per-store JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate0-report-json
+          path: gate0_report.json
+          retention-days: 14
+          if-no-files-found: ignore

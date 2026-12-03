@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "shopify-woo-adleak-enricher",
+  "title": "Shopify & WooCommerce Contact & Ad-Leak Enricher",
+  "description": "Finds publicly listed storefront contacts, samples catalogs, and reports observed app and ad-tag signals for agency prospecting.",
+  "version": "0.1",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}
