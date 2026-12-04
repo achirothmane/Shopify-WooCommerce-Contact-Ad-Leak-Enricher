@@ -1,6 +1,53 @@
 {
-  "name": "Enrich storefronts with Apify",
+  "name": "Enrich and qualify Shopify and WooCommerce leads in Google Sheets",
   "nodes": [
+    {
+      "id": "2d31c106-539f-47de-9f33-69835818a766",
+      "name": "Workflow overview and setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        -230
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow turns Shopify or WooCommerce domains into rows for lead review. Run it manually with two sample domains, or read your own storefronts from Google Sheets. Apify collects published contacts with source pages, sampled product prices and visible tracking signals. The workflow checks the batch responses and puts successful stores with a published email and a score of at least 40 in Qualified Leads. The remaining stores appear in Needs Review.\n\n### Setup\n1. In Enrich Stores via Apify, create a Header Auth credential. Set the name to `Authorization` and the value to `Bearer YOUR_APIFY_API_TOKEN`.\n2. Leave the spreadsheet ID blank to try the sample domains in the execution output. The Actor charges $0.005 per billable store and $0 for blocked or failed stores. The default workflow budget is $0.10.\n3. For Sheets mode, create `Domains` with a `domain` header and `Results` with the output headers. Add the two filtered tabs and formulas from the [integration guide](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/blob/main/integrations/README.md). Set your spreadsheet ID in Workflow Settings and connect the same Google Sheets account in Read Store Domains and Upsert Store Results.\n4. Execute the workflow and inspect the results. Use one execution at a time for each spreadsheet.\n\n### Customization\nAdjust the minimum pitch score and workflow budget in Workflow Settings. Review the contact source and tracking signals before outreach.",
+        "width": 670,
+        "height": 660
+      }
+    },
+    {
+      "id": "9d37a3cb-6575-475f-adde-b9abf1ac6297",
+      "name": "Collect storefront data within budget",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -300
+      ],
+      "parameters": {
+        "content": "## Collect storefront data within budget\nThe workflow deduplicates domains, checks the total budget before any paid request and sends up to 20 stores per Apify run with 256 MB of memory.",
+        "width": 1410,
+        "height": 450,
+        "color": 7
+      }
+    },
+    {
+      "id": "065542af-c46a-4fa3-8ebe-375c59df6b92",
+      "name": "Review and save storefront leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1390,
+        -300
+      ],
+      "parameters": {
+        "content": "## Review and save storefront leads\nCheck the batch results, classify each storefront and upsert one row per domain. Both review tabs show the current classification from Results.",
+        "width": 720,
+        "height": 450,
+        "color": 7
+      }
+    },
     {
       "id": "3cd085f8-a797-4a82-8646-f246f6c9bbd3",
       "name": "When executed manually",
@@ -13,30 +60,131 @@
       "parameters": {}
     },
     {
-      "id": "0fe7a982-fba3-4d95-a712-fe84d2bb3696",
-      "name": "Configure batch",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "9b66a41d-a976-49f2-bb5b-f7e9b1b21f3a",
+      "name": "Workflow Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         240,
         0
       ],
       "parameters": {
-        "jsCode": "const actorId = 'argos.caos~shopify-woocommerce-contact-ad-leak-enricher';\nconst storeUrls = ['allbirds.com', 'houseofmalt.co.uk'];\nconst maxTotalChargeUsd = 0.10;\n\nif (!storeUrls.length || storeUrls.length > 20) throw new Error('Use 1 to 20 storefronts per synchronous run.');\n\nreturn [{ json: { actorId, maxTotalChargeUsd, input: { storeUrls, maxConcurrency: 5, extractContacts: true, deepGtmXray: true } } }];"
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b765c05-32f0-4149-896f-3d9bd6b5230c",
+              "name": "spreadsheetId",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "6494278d-4fa2-477c-b390-7c10289501f0",
+              "name": "sampleDomains",
+              "type": "string",
+              "value": "allbirds.com, houseofmalt.co.uk"
+            },
+            {
+              "id": "343add8c-9706-4e8f-9125-8deebcc326d5",
+              "name": "maxWorkflowChargeUsd",
+              "type": "number",
+              "value": 0.1
+            },
+            {
+              "id": "c01f0520-9093-4e7f-a600-42054d859ca0",
+              "name": "minimumPitchScore",
+              "type": "number",
+              "value": 40
+            }
+          ]
+        },
+        "options": {}
       }
     },
     {
-      "id": "4fe543ab-668a-4b0b-ae96-44d5fd85308b",
-      "name": "Run Actor and return stores",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "fa8937ba-068c-4db2-93f2-c44167c2e6f3",
+      "name": "Read from Spreadsheet?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
         480,
         0
       ],
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a14a35c1-8e48-4bbe-ab90-cf33bf122623",
+              "leftValue": "={{ $json.spreadsheetId.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8d6a0626-b603-4c05-b68b-b194312de648",
+      "name": "Read Store Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        -160
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Workflow Settings').first().json.spreadsheetId.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Domains"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0fe7a982-fba3-4d95-a712-fe84d2bb3696",
+      "name": "Batch Store Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst budgetCents = Math.round(settings.maxWorkflowChargeUsd * 100);\nif (!Number.isSafeInteger(budgetCents) || budgetCents < 1 ||\n    Math.abs(budgetCents / 100 - settings.maxWorkflowChargeUsd) > 1e-9) {\n  throw new Error('Set a positive workflow budget with at most two decimal places.');\n}\nif (!Number.isFinite(settings.minimumPitchScore) ||\n    settings.minimumPitchScore < 0 || settings.minimumPitchScore > 100) {\n  throw new Error('Set a minimum pitch score between 0 and 100.');\n}\n\nconst values = settings.spreadsheetId.trim()\n  ? $input.all().map(({json}) => json.domain)\n  : settings.sampleDomains.split(',');\nconst domainPattern = /^(?:(https?):\\/\\/)?((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{1,62})\\.?(?:[/?#][^\\s]*)?$/i;\nconst stores = new Map();\nfor (const value of values) {\n  const input = String(value ?? '').trim();\n  if (!input) continue;\n  const match = input.match(domainPattern);\n  if (!match || match[2].length > 253) {\n    throw new Error(`Invalid storefront domain: ${input.slice(0, 200)}`);\n  }\n  const host = match[2].toLowerCase();\n  const domain = host.replace(/^www\\./, '');\n  if (!stores.has(domain)) stores.set(domain, `${(match[1] ?? 'https').toLowerCase()}://${host}`);\n}\nif (!stores.size) throw new Error('Add storefronts under the domain header or set sample domains.');\n\nconst batchSize = 20;\nconst worstCaseCents = Math.ceil(stores.size / 2);\nif (worstCaseCents > budgetCents) {\n  throw new Error(`The ${stores.size} unique stores require a workflow budget of at least $${(worstCaseCents / 100).toFixed(2)} at $0.005 per store. Increase the budget or trim the input.`);\n}\n\nconst entries = [...stores.entries()];\nconst batches = [];\nfor (let start = 0; start < entries.length; start += batchSize) {\n  const chunk = entries.slice(start, start + batchSize);\n  batches.push({json: {\n    domains: chunk.map(([domain]) => domain),\n    maxTotalChargeUsd: (Math.ceil(chunk.length / 2) / 100).toFixed(2),\n    input: {\n      storeUrls: chunk.map(([, url]) => url),\n      maxConcurrency: 5,\n      extractContacts: true,\n      deepGtmXray: true,\n    },\n  }});\n}\nreturn batches;"
+      }
+    },
+    {
+      "id": "4fe543ab-668a-4b0b-ae96-44d5fd85308b",
+      "name": "Enrich Stores via Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
         "method": "POST",
-        "url": "={{ 'https://api.apify.com/v2/actors/' + encodeURIComponent($json.actorId) + '/run-sync-get-dataset-items' }}",
+        "url": "https://api.apify.com/v2/actors/argos.caos~shopify-woocommerce-contact-ad-leak-enricher/run-sync-get-dataset-items",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
@@ -52,7 +200,7 @@
             },
             {
               "name": "maxTotalChargeUsd",
-              "value": "={{ $json.maxTotalChargeUsd.toString() }}"
+              "value": "={{ $json.maxTotalChargeUsd }}"
             }
           ]
         },
@@ -60,7 +208,101 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.input) }}",
         "options": {
-          "timeout": 90000
+          "timeout": 90000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "6bad9b96-0a28-4404-a4a6-49e6e2e7769a",
+      "name": "Normalize and Qualify Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst batches = $('Batch Store Domains').all();\nconst responses = $input.all();\nif (responses.length !== batches.length) throw new Error('Apify returned an unexpected number of batch responses.');\n\nconst enrichedAt = new Date().toISOString();\nconst rows = [];\nfor (let index = 0; index < responses.length; index++) {\n  const response = responses[index].json.body;\n  const expected = batches[index].json.domains;\n  if (!Array.isArray(response) || response.length !== expected.length) {\n    throw new Error(`Apify batch ${index + 1} returned incomplete results. Inspect the Apify run before retrying.`);\n  }\n  for (const [rowIndex, record] of response.entries()) {\n    const domain = expected[rowIndex];\n    if (!record?.status || (record.domain !== domain && !(record.status === 'invalid_url' && !record.domain))) {\n      throw new Error(`Apify batch ${index + 1} returned an unexpected storefront for ${domain}. Inspect the Apify run before retrying.`);\n    }\n    const email = (record.primary_email ?? record.contacts?.primary_email ?? '').trim();\n    const score = Number(record.pitch_score ?? record.qualification?.pitch_score ?? 0);\n    if (!Number.isFinite(score)) throw new Error(`Invalid pitch score for ${domain}.`);\n    const flags = record.ad_leak_flags ?? record.qualification?.ad_leak_flags ?? [];\n    rows.push({json: {\n      domain,\n      platform: record.platform ?? 'unknown',\n      primary_email: email,\n      email_sources: JSON.stringify(record.contacts?.email_sources ?? {}),\n      avg_price: record.avg_price ?? record.catalog?.avg_price ?? '',\n      currency: record.currency ?? record.catalog?.currency ?? '',\n      pitch_score: score,\n      ad_leak_flags: flags.join(', '),\n      outreach_hook: record.outreach_hook ?? record.qualification?.outreach_hook ?? '',\n      status: record.status,\n      billed: record.billed === true,\n      enriched_at: enrichedAt,\n      review_state: record.status === 'ok' && email && score >= settings.minimumPitchScore\n        ? 'Qualified Leads'\n        : 'Needs Review',\n    }, pairedItem: {item: index}});\n  }\n}\nreturn rows;"
+      }
+    },
+    {
+      "id": "274437bb-1cb2-4932-877a-282f37bc579f",
+      "name": "Save to Spreadsheet?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8dc25c94-0b12-4bee-8022-7e1efe59781c",
+              "leftValue": "={{ $('Workflow Settings').first().json.spreadsheetId.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ae3862a1-eef9-4f2a-8958-9206633e705a",
+      "name": "Upsert Store Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Workflow Settings').first().json.spreadsheetId.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Results"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ],
+          "schema": []
         }
       }
     }
@@ -70,22 +312,96 @@
       "main": [
         [
           {
-            "node": "Configure batch",
+            "node": "Workflow Settings",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Configure batch": {
+    "Workflow Settings": {
       "main": [
         [
           {
-            "node": "Run Actor and return stores",
+            "node": "Read from Spreadsheet?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Read from Spreadsheet?": {
+      "main": [
+        [
+          {
+            "node": "Read Store Domains",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Batch Store Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Store Domains": {
+      "main": [
+        [
+          {
+            "node": "Batch Store Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Store Domains": {
+      "main": [
+        [
+          {
+            "node": "Enrich Stores via Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Stores via Apify": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Qualify Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Qualify Results": {
+      "main": [
+        [
+          {
+            "node": "Save to Spreadsheet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Spreadsheet?": {
+      "main": [
+        [
+          {
+            "node": "Upsert Store Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },
