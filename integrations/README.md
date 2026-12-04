@@ -4,10 +4,27 @@ Select the [published Actor](https://apify.com/argos.caos/shopify-woocommerce-co
 
 ## n8n
 
-1. Import [n8n-storefront-enricher.json](./n8n-storefront-enricher.json) into the n8n editor.
-2. Open **Configure batch** and set the store URLs and spending cap. The example sends two stores and sets a USD 0.10 run cap. The workflow points to the published Actor.
-3. Under **Run Actor and return stores**, create a Generic **Header Auth** credential. Set the header name to `Authorization` and its value to `Bearer <Apify token>`.
-4. Run the workflow manually. The HTTP Request node returns the Actor's dataset. Use at most 20 storefronts per synchronous run.
+1. Import [n8n-storefront-enricher.json](./n8n-storefront-enricher.json) into n8n.
+2. In **Enrich Stores via Apify**, choose Generic **Header Auth**. Create a credential with header name `Authorization` and value `Bearer <Apify token>`.
+3. For a first test, leave `spreadsheetId` empty in **Workflow Settings** and run the workflow manually. The two sample storefronts appear in **Normalize and Qualify Results**. This calls the paid Actor, even in sample mode.
+4. For Google Sheets mode, create the tabs below, put your spreadsheet ID in **Workflow Settings**, and connect your Google Sheets credential in **Read Store Domains** and **Upsert Store Results**. Use one execution at a time per spreadsheet.
+
+| Sheet tab | Setup |
+| --- | --- |
+| `Domains` | Put `domain` in A1. Enter storefront domains or HTTP(S) URLs below it, one per row. |
+| `Results` | Paste the tab-separated column headers below into A1. This tab holds the current row for each normalized domain. |
+| `Qualified Leads` | Paste `=IFNA(QUERY(Results!A:M,"select * where M = 'Qualified Leads'",1),Results!A1:M1)` into A1. |
+| `Needs Review` | Paste `=IFNA(QUERY(Results!A:M,"select * where M = 'Needs Review'",1),Results!A1:M1)` into A1. |
+
+```text
+domain	platform	primary_email	email_sources	avg_price	currency	pitch_score	ad_leak_flags	outreach_hook	status	billed	enriched_at	review_state
+```
+
+Sheets updates `Results` by `domain`. Both review tabs recalculate when a store changes status. The default review rule requires `status = ok`, a published email, and `pitch_score >= 40`. `email_sources` contains the email-to-source mapping as JSON. The `billed` field records whether Apify confirmed a charge, independently of your review threshold.
+
+The Actor costs $0.005 per billable store and $0 for blocked or failed stores. Available Apify account credits can cover eligible charges. Each request uses 256 MB, a 60-second Actor timeout, and at most 20 domains. Before sending any request, the workflow checks that the sum of per-batch caps fits `maxWorkflowChargeUsd` (default $0.10). Raise the budget or shorten the input if the guard stops execution.
+
+If a request fails or results are incomplete, inspect the Apify run history before retrying. A storefront can be charged even if an HTTP response or the later Sheets write fails. Use a fresh `Results` tab or remove pre-existing duplicate keys before repurposing an existing sheet.
 
 [n8n workflow import](https://docs.n8n.io/workflows/export-import/) · [Apify synchronous dataset API](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post)
 

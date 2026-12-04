@@ -40,7 +40,7 @@ A result qualifies when the Actor detects Shopify or WooCommerce and finds a pub
 | Tool | Setup |
 | --- | --- |
 | Clay | Add **Run Apify Actor**, choose this Actor, and map your store-domain column into `storeUrls`. Use the [starter CSV and field mapping](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/tree/main/integrations). |
-| n8n | Import the [ready-to-run workflow](https://raw.githubusercontent.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/main/integrations/n8n-storefront-enricher.json), add your Apify token as a Header Auth credential and set your target stores. |
+| n8n | Import the [ready-to-run workflow](https://raw.githubusercontent.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/main/integrations/n8n-storefront-enricher.json), add your Apify token as a Header Auth credential, and run the sample domains or connect Google Sheets using the [integration guide](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/blob/main/integrations/README.md#n8n). |
 | MCP | Connect your client to [Apify MCP](https://docs.apify.com/mcp), authorize your Apify account, and select the Actor from its Store page using the setup prompt. Pass the same `storeUrls` input and review the run cost before starting. |
 
 ## Run a batch
