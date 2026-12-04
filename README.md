@@ -1,25 +1,67 @@
-# Shopify & WooCommerce Contact & Ad-Leak Enricher
+# Shopify Email Scraper & WooCommerce Store Leads
 
-The Apify Actor takes public storefront URLs and returns published contacts with email source pages, sampled product prices, and observed app and tracking signatures. Ad-Leak flags are questions for agency review. Storefront and GTM scripts alone cannot establish ad spend, tag firing, Consent Mode behavior, or an attribution loss. Product prices describe the sample and do not measure average order value. Published email addresses have not been verified for ownership or deliverability.
+Find published storefront contact emails and their source pages, then qualify Shopify and WooCommerce leads with sampled catalog prices, Klaviyo and other app signatures, Google Tag Manager and advertising tags. Use the results as an Ad-Leak auditor for agency review and send structured rows to Clay, n8n or an MCP client.
 
-## Gate-0 from GitHub Actions
+[Run the Actor on Apify](https://apify.com/argos.caos/shopify-woocommerce-contact-ad-leak-enricher)
 
-Open **Actions → Gate-0 Unit Tests & 20-Store Live Benchmark → Summary**. Open **Run workflow** on the default branch to repeat the benchmark. To replace the default cohort, enter 20 distinct bare domains as comma-separated `domain=shopify` or `domain=woocommerce` pairs, with both labels represented. The workflow exports a per-store JSON artifact and reports contact counts in both places. Email addresses and phone numbers are available in the Actor dataset.
+## Real output example
 
-The default set contains the 12 proposed Shopify storefronts and eight WooCommerce storefronts, sourced from the [WooCommerce showcase](https://woocommerce.com/showcase/), [Offerman Woodshop showcase](https://cdn.featuredcustomers.com/CustomerCaseStudy.document/offerman-woodshop.pdf), and [Barefoot Buttons case study listing](https://www.casestudies.com/company/woocommerce). Platform labels are independent of the detector. Compare expected and observed labels in the report before interpreting a mismatch, because storefronts can migrate.
+Selected fields from the live Apify run for `allbirds.com`. The published email address is redacted. Flags identify things to review before reaching out to a store.
 
-The benchmark uses the same engine as the Actor. It counts 403, 429, and detected challenges over all 20 attempts. Email rate, platform accuracy, and qualification coverage use reachable storefront responses. p95 uses nearest rank over all 20 completed attempts and excludes queueing before each store starts. Peak process RSS includes the Apify SDK import and is measured on the runner. A benchmark result other than `GO` fails the workflow and still writes its summary and artifact. The run does not charge for events.
+```json
+{
+  "domain": "allbirds.com",
+  "platform": "shopify",
+  "primary_email": "[redacted]",
+  "avg_price": 50.44,
+  "currency": "USD",
+  "pitch_score": 50,
+  "ad_leak_flags": [
+    "google_ads_review_consent_configuration",
+    "multiple_gtm_or_ga4_ids"
+  ],
+  "outreach_hook": "Google Ads identifier observed. Review consent behavior with Tag Assistant."
+}
+```
 
-## Local verification
+## Pricing
+
+| Activity | Price |
+| --- | ---: |
+| One qualified Shopify or WooCommerce storefront | $0.005 |
+| 1,000 qualified storefronts | $5.00 |
+| Blocked or failed storefront | $0 |
+| Startup and separate platform usage fees | $0 |
+
+A result qualifies when the Actor detects Shopify or WooCommerce and finds a published email, catalog sample or tracking signal. The `billed` field marks rows for which Apify confirmed the `store-enriched` event. Set a maximum cost per run to cap the charge.
+
+## Quick setup for Clay, n8n and MCP
+
+| Tool | Setup |
+| --- | --- |
+| Clay | Add **Run Apify Actor**, choose this Actor, and map your store-domain column into `storeUrls`. Use the [starter CSV and field mapping](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/tree/main/integrations). |
+| n8n | Import the [ready-to-run workflow](https://raw.githubusercontent.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/main/integrations/n8n-storefront-enricher.json), add your Apify token as a Header Auth credential and set your target stores. |
+| MCP | Connect your client to [Apify MCP](https://docs.apify.com/mcp), authorize your Apify account, and select the Actor from its Store page using the setup prompt. Pass the same `storeUrls` input and review the run cost before starting. |
+
+## Run a batch
+
+```json
+{
+  "storeUrls": ["allbirds.com", "houseofmalt.co.uk"],
+  "maxConcurrency": 5,
+  "extractContacts": true,
+  "deepGtmXray": true
+}
+```
+
+The dataset includes a **Storefront leads** view for contacts, prices, scores and flags, and a **Collection and billing** view for status and charge confirmation. API users can use the top-level columns or the detailed `contacts`, `catalog`, `tech_stack` and `qualification` objects. Prices reflect the sampled products and their reported currency. Verify email deliverability and tag behavior independently when your workflow requires them. Storefront signatures indicate technology observed during the run. An ad tag or review flag alone does not establish ad spend, a tracking failure or a consent violation.
+
+## Verification for maintainers
+
+The [Gate-0 workflow](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher/actions) tests the same extraction engine on 20 labeled storefronts and records WAF responses, coverage, accuracy, peak RSS and p95 latency. The [production source](https://github.com/achirothmane/Shopify-WooCommerce-Contact-Ad-Leak-Enricher) builds from `main`. Local verification uses these commands.
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m scripts.gate0_benchmark
 ```
-
-## Apify setup after Gate-0
-
-Use the Actor definition in `.actor/actor.json` and the root Dockerfile. Connect the repository source to a private Actor and verify a run at 256 MiB before publishing. The proposed event `store-enriched` is USD 0.005 per result. Configure the event and price in Apify Console before enabling pay-per-event. The JSON in `.actor/pay_per_event.json` records the intended pricing. In a pay-per-event run, an accessible Shopify or WooCommerce result with a published email, catalog sample, or observed tracking signal qualifies for that event. Failed HTTP requests and unrecognized stores are free of this event.
-
-For a manually triggered workflow and a sample Clay table, see the [n8n and Clay templates](./integrations/README.md).
